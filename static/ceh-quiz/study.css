@@ -79,3 +79,38 @@ body.mode-study > .bar,body.mode-study #pwrap{display:none}
   .sx-b{padding:0 18px 22px}
   .sx-b .body{font-size:16px;line-height:1.95;padding-left:14px}
 }
+
+/* ===== 背完馬上測驗 ===== */
+body.s-quiz #studyApp .mbtns{display:flex}
+.sqz{width:100%;margin-top:12px}
+.qtag{margin-left:auto;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--accent-ink);
+  background:var(--accent-soft);border-radius:20px;padding:2px 10px}
+.qres{padding:0 22px 16px}
+.qsum{padding:0 0 8px}
+.qscore{display:flex;align-items:center;gap:18px;padding:24px 22px 6px}
+.qscore .big{font-size:50px}
+.qscore.y .big{color:var(--ok)}
+.qscore.n .big{color:var(--bad)}
+.qscore b{font-size:17px}
+.qscore .empty{margin:2px 0 0;font-size:14px}
+.qacts{justify-content:flex-start;padding:0 22px 8px}
+.qwh{margin:18px 22px 8px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.1em;
+  color:var(--muted);text-transform:uppercase}
+.qwl{display:flex;flex-direction:column}
+.qw{padding:12px 22px;border-top:1px solid var(--line-2)}
+.qw-h{display:flex;gap:10px;align-items:baseline}
+.qw-s{font-size:14px;color:var(--ink-2);line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;
+  -webkit-box-orient:vertical;overflow:hidden}
+.qw-y,.qw-a{margin:6px 0 0;font-size:14px;line-height:1.6;display:flex;gap:8px}
+.qw-y b,.qw-a b{font-family:var(--mono);font-size:12px;flex:none;min-width:22px}
+.qw-y{color:var(--bad)}
+.qw-a{color:var(--ok);font-weight:500}
+@media (max-width:720px){
+  .qres{padding:0 18px 16px}
+  .qscore{padding:22px 18px 6px}
+  .qacts{padding:0 18px 8px}
+  .qacts .btn{flex:1 1 100%;min-height:46px}
+  .qwh{margin:18px 18px 8px}
+  .qw{padding:12px 18px}
+  .sqz{min-height:46px}
+}

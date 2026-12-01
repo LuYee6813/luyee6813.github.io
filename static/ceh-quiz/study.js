@@ -32,7 +32,7 @@ app.innerHTML=`
     <a href="#study" aria-pressed="true">背題</a>
     <a href="#exam">模擬考</a>
   </div>
-  <div class="mbtns"><button class="ic" data-sact="nav">組別</button></div>
+  <div class="mbtns" id="smb"></div>
 </div><div class="rail"><div id="srail"></div></div></div>
 <div class="wrap" id="swrap">
   <main><div id="smain"></div><div class="nav" id="snav"></div></main>
@@ -82,13 +82,124 @@ function move(d){
   }
   K.pos[gkey()]=pos; ksave(); return true;
 }
+function canGo(d){
+  if(view==='quiz'){ const Z=K.quiz; return d>0 ? Z.i<Z.qs.length-1 : Z.i>0; }
+  if(view!=='study') return false;
+  return d>0 ? !(pos>=deck.length&&gi>=G.length-1) : !(pos===0&&gi===0);
+}
 function go(d){
+  if(view==='quiz'){
+    if(!canGo(d)) return false;
+    K.quiz.i+=d; ksave(); anim=d>0?'in-r':'in-l'; drawMain(); anim='';
+    if($('smain').getBoundingClientRect().top<0) window.scrollTo({top:0});
+    return true;
+  }
+  if(view!=='study') return false;
   const g0=gi;
   if(!move(d)) return false;
   anim=d>0?'in-r':'in-l'; drawMain(); anim='';
   if(gi!==g0) drawSide(); else syncRow();
   if($('smain').getBoundingClientRect().top<0) window.scrollTo({top:0});
   return true;
+}
+
+/* ---------- 背完馬上測驗 ----------
+   K.quiz = {label, gi, gk, qs:[題號], i, ans:{題號:選項}, done}
+   view：study 背題 / quiz 測驗中 / result 成績 */
+const QM=new Map(DATA.map(q=>[q.n,q]));
+let view='study';
+function setView(v){ view=v; K.view=v; ksave(); drawMB(); }
+function startQuiz(ns,label){
+  const qs=ns.slice();
+  for(let i=qs.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [qs[i],qs[j]]=[qs[j],qs[i]]; }
+  K.quiz={label,gi,gk:gkey(),qs,i:0,ans:{},done:false};
+  closeSheet(); setView('quiz'); anim='in-r'; drawMain(); anim=''; drawSide(); window.scrollTo({top:0});
+}
+function quizGroup(){ startQuiz(deck.map(q=>q.n),`第 ${gi+1} 組`); }
+const isWrong=(Z,n)=>{ const g=Z.ans[n]; return g===undefined||!QM.get(n).a.includes(g); };
+function qStats(){
+  const Z=K.quiz; let ok=0,done=0;
+  for(const n of Z.qs){ if(Z.ans[n]===undefined) continue; done++; if(!isWrong(Z,n)) ok++; }
+  return {ok,done,n:Z.qs.length};
+}
+function answer(i){
+  const Z=K.quiz, n=Z.qs[Z.i], q=QM.get(n);
+  if(Z.ans[n]!==undefined||i>=q.o.length) return;
+  Z.ans[n]=i;
+  // 跟練習一樣：答錯收進錯題本、答對移出，並排進記憶曲線
+  const right=q.a.includes(i);
+  S.ans[n]=i;
+  if(right) delete S.wrong[n]; else S.wrong[n]={c:domName(n)};
+  srsGrade(n,right?'ok':'no'); save(); ksave();
+  drawMain();
+}
+function finishQuiz(){
+  const {done,n}=qStats();
+  if(done<n && !confirm(`還有 ${n-done} 題沒作答，直接看結果？沒答的算錯。`)) return;
+  K.quiz.done=true; setView('result'); anim='in-r'; drawMain(); anim=''; drawSide(); window.scrollTo({top:0});
+}
+function backToStudy(){
+  const Z=K.quiz;
+  if(Z && Z.gk!==gkey() && G[Z.gi]){ gi=Z.gi; loadGroup(); }
+  pos=0; K.pos[gkey()]=0; setView('study'); anim='in-l'; drawMain(); anim=''; drawSide(); window.scrollTo({top:0});
+}
+function drawMB(){
+  document.body.classList.toggle('s-quiz',view!=='study');
+  $('smb').innerHTML = view==='study'
+    ? '<button class="ic" data-sact="quiz">測驗</button><button class="ic" data-sact="nav">組別</button>'
+    : '<button class="ic" data-sact="qback">回背題</button>';
+}
+function drawQuiz(){
+  const Z=K.quiz, q=QM.get(Z.qs[Z.i]), given=Z.ans[q.n], done=given!==undefined;
+  const st=qStats(), tl=TIERS.find(t=>t.k===q.t)||TIERS[0], sol=q.a.map(x=>LET[x]).join(' / ');
+  $('ssub').textContent=`測驗 · ${Z.label} · ${Z.i+1} / ${st.n} · 答對 ${st.ok}`;
+  $('srail').style.width=(st.done/st.n*100)+'%';
+  const right=done&&q.a.includes(given);
+  $('smain').innerHTML=`<div class="card scard qcard ${anim}" data-d="${DMAP[q.n]||''}">
+    <div class="meta">
+      <span class="qno">Q${q.n}</span><span class="dot"></span>
+      <span class="cat">${esc(dlabel(DMAP[q.n])||q.c)}<span class="ce"> · ${esc(q.ce)}</span></span><span class="dot"></span>
+      <span class="gauge ${tl.g}" title="${tl.label}"><i></i><i></i><i></i></span>
+      <span class="qtag">測驗</span>
+    </div>
+    <div class="stem">${mark(q.q)}</div>
+    <div class="opts">${q.o.map((t,i)=>done
+      ? `<div class="opt ${q.a.includes(i)?'ok':i===given?'no':'dim'}"><span class="k">${LET[i]}</span><span class="tx">${esc(t)}</span></div>`
+      : `<button class="opt" type="button" data-sact="qa" data-i="${i}"><span class="k">${LET[i]}</span><span class="tx">${esc(t)}</span></button>`).join('')}</div>
+    ${done?`<div class="qres"><span class="verdict ${right?'y':'n'}">${right?'答對':'答錯'}<b>${right?'':'你選 '+LET[given]+' · '}正解 ${sol}</b></span></div>
+    <div class="sx${K.exp?' open':''}" id="sx">
+      <button class="sx-t" data-sact="exp"><span>詳解</span><span class="sx-ans">正解 ${sol}</span><i aria-hidden="true">▾</i></button>
+      <div class="sx-b"><div class="body">${esc(q.e)}</div></div>
+    </div>`:''}
+  </div>`;
+  const last=Z.i===st.n-1;
+  $('snav').innerHTML=`
+    <button class="btn" data-sact="prev"${Z.i===0?' disabled':''}>上一題</button>
+    <button class="btn pri" data-sact="${last?'qfin':'next'}">${last?'看結果':'下一題'}</button>
+    <button class="btn mid" data-sact="qfin">交卷</button>
+    <span class="keys">已答 ${st.done} / ${st.n}<em>A–H 作答　Enter 下一題　空白鍵 詳解</em></span>`;
+}
+function drawResult(){
+  const Z=K.quiz, st=qStats(), pct=Math.round(st.ok/st.n*100);
+  const wrong=Z.qs.filter(n=>isWrong(Z,n));
+  const hasNext=Z.gi<G.length-1;
+  $('ssub').textContent=`測驗結果 · ${Z.label}`;
+  $('srail').style.width='100%';
+  $('smain').innerHTML=`<div class="card scard qsum ${anim}">
+    <div class="qscore ${pct>=70?'y':'n'}"><div class="big">${pct}%</div>
+      <div><b>${Z.label}</b><p class="empty">答對 ${st.ok} / ${st.n}${st.done<st.n?` · 沒作答 ${st.n-st.done}`:''}${wrong.length?'。答錯的題目已收進錯題本。':'，全部答對！'}</p></div></div>
+    <div class="sendb qacts">
+      ${wrong.length?`<button class="btn pri" data-sact="qretry">只測答錯的 ${wrong.length} 題</button>`:''}
+      <button class="btn${wrong.length?'':' pri'}" data-sact="qagain">整組再測一次</button>
+      <button class="btn" data-sact="qback">回去背這組</button>
+      ${hasNext?'<button class="btn" data-sact="qnext">背下一組</button>':''}
+    </div>
+    ${wrong.length?`<h4 class="qwh">答錯的題目</h4><div class="qwl">${wrong.map(n=>{ const q=QM.get(n), g=Z.ans[n];
+      return `<div class="qw"><div class="qw-h"><span class="qno">Q${n}</span><span class="qw-s">${esc(q.q)}</span></div>
+        ${g===undefined?'<p class="qw-y">沒作答</p>':`<p class="qw-y"><b>${LET[g]}</b>${esc(q.o[g])}</p>`}
+        <p class="qw-a"><b>${q.a.map(x=>LET[x]).join('/')}</b>${q.a.map(x=>esc(q.o[x])).join('　/　')}</p></div>`; }).join('')}</div>`:''}
+  </div>`;
+  $('snav').innerHTML='';
 }
 
 /* ---------- 題目卡 ---------- */
@@ -103,6 +214,8 @@ function head(){
   $('srail').style.width = len ? (Math.min(pos+1,len)/len*100)+'%' : '0';
 }
 function drawMain(){
+  if(view==='quiz'&&K.quiz) return drawQuiz();
+  if(view==='result'&&K.quiz) return drawResult();
   const m=$('smain');
   head();
   if(!deck.length){
@@ -149,9 +262,10 @@ function drawEnd(){
   $('smain').innerHTML=`<div class="card done sdone scard ${anim}">
     <div class="big">✓</div>
     <h3>第 ${gi+1} 組看完了</h3>
-    <p class="empty">這組 ${len} 題，其中 ${w} 題在錯題本。${last?'這是最後一組。':'往左滑或按「下一組」繼續。'}</p>
+    <p class="empty">這組 ${len} 題，其中 ${w} 題在錯題本。${last?'這是最後一組。':'往左滑或按「下一組」繼續。'}趁記憶還新，馬上測一次。</p>
     <div class="sendb">
-      ${last?'':'<button class="btn pri" data-sact="next">下一組</button>'}
+      <button class="btn pri" data-sact="quiz">馬上測驗這組 ${len} 題</button>
+      ${last?'':'<button class="btn" data-sact="next">下一組</button>'}
       <button class="btn" data-sact="again">這組從頭再看</button>
     </div></div>`;
   drawNav();
@@ -160,8 +274,11 @@ function drawNav(){
   const end=pos>=deck.length, len=deck.length;
   $('snav').innerHTML=`
     <button class="btn" data-sact="prev"${pos===0&&gi===0?' disabled':''}>上一題</button>
-    <button class="btn pri" data-sact="next"${end&&gi>=G.length-1?' disabled':''}>${end?'下一組':'下一題'}</button>
-    ${end?'':`<button class="btn mid" data-sact="exp">${K.exp?'收起詳解':'看詳解'}</button>`}
+    ${end
+      ? `<button class="btn mid" data-sact="next"${gi>=G.length-1?' disabled':''}>下一組</button>
+    <button class="btn pri" data-sact="quiz">測驗這組</button>`
+      : `<button class="btn pri" data-sact="next">下一題</button>
+    <button class="btn mid" data-sact="exp">${K.exp?'收起詳解':'看詳解'}</button>`}
     <span class="keys">第 ${gi+1} 組 · ${Math.min(pos+1,len)} / ${len}<em>← → 換題　空白鍵 詳解　M 錯題</em></span>`;
 }
 function setExp(on){
@@ -196,7 +313,8 @@ function drawSide(){
       <div class="chips">${chip('shuf','0','依題號',undefined,!K.shuf)}${chip('shuf','1','隨機',undefined,K.shuf)}${K.shuf?'<button class="chip" data-sact="reshuf">重新洗牌</button>':''}</div></div>
     <div class="panel"><h4>每組題數</h4><div class="chips">${sizes.join('')}</div></div>
     <div class="panel"><h4>組別 <span class="sgc">${G.length} 組</span></h4>
-      <div class="sgl" id="sgl">${G.length?G.map((g,i)=>rowHtml(g,i)).join(''):'<p class="empty">這個範圍沒有題目。</p>'}</div></div>
+      <div class="sgl" id="sgl">${G.length?G.map((g,i)=>rowHtml(g,i)).join(''):'<p class="empty">這個範圍沒有題目。</p>'}</div>
+      ${deck.length?`<button class="btn pri sqz" data-sact="quiz">測驗第 ${gi+1} 組（${deck.length} 題）</button>`:''}</div>
     <div class="panel"><h4>顯示</h4><div class="stg">
       <button class="ic" data-sact="only" aria-pressed="${K.only}">只看正解選項</button>
       <button class="ic" data-sact="exp" data-k="1" aria-pressed="${K.exp}">詳解一直展開</button>
@@ -233,12 +351,25 @@ function openSheet(){
 function closeSheet(){ document.body.classList.remove('s-nav'); }
 
 /* ---------- 操作 ---------- */
-function rescope(){ build(); drawSide(); drawMain(); window.scrollTo({top:0}); }
+function rescope(){ if(view!=='study') setView('study'); build(); drawSide(); drawMain(); window.scrollTo({top:0}); }
 app.addEventListener('click',e=>{
   const b=e.target.closest('[data-sact],[data-go]'); if(!b||b.disabled) return;
   if(b.dataset.go){ const m=b.dataset.go; location.hash=''; if(typeof setMode==='function') setMode(m); return; }
   const v=b.dataset.v, q=deck[pos];
   switch(b.dataset.sact){
+    case 'quiz': if(deck.length) quizGroup(); break;
+    case 'qa': answer(+b.dataset.i); break;
+    case 'qfin': finishQuiz(); break;
+    case 'qback':
+      if(view==='quiz' && qStats().done<K.quiz.qs.length && !confirm('離開這次測驗？已作答的題目會保留在錯題本與記憶曲線。')) break;
+      backToStudy(); break;
+    case 'qretry': { const Z=K.quiz;
+      startQuiz(Z.qs.filter(n=>isWrong(Z,n)), Z.label.replace(/ · 錯題重測$/,'')+' · 錯題重測'); break; }
+    case 'qagain': { const Z=K.quiz;
+      if(Z.gk!==gkey() && G[Z.gi]){ gi=Z.gi; loadGroup(); }
+      startQuiz(deck.map(q=>q.n), Z.label.replace(/ · 錯題重測$/,'')); break; }
+    case 'qnext': { const Z=K.quiz; gi=Math.min(Z.gi+1,G.length-1); loadGroup(); pos=0; K.pos[gkey()]=0;
+      setView('study'); anim='in-r'; drawMain(); anim=''; drawSide(); window.scrollTo({top:0}); break; }
     case 'prev': go(-1); break;
     case 'next': go(1); break;
     case 'exp': setExp(!K.exp); break;
@@ -264,6 +395,7 @@ app.addEventListener('click',e=>{
       ksave(); rescope(); break;
     case 'size': K.size=+v; ksave(); rescope(); break;
     case 'grp':
+      if(view!=='study') setView('study');
       gi=+b.dataset.i; loadGroup(); ksave(); closeSheet();
       anim='in-r'; drawMain(); anim=''; drawSide(); window.scrollTo({top:0}); break;
     case 'again': pos=0; K.pos[gkey()]=0; ksave(); anim='in-l'; drawMain(); anim=''; break;
@@ -284,6 +416,16 @@ addEventListener('keydown',e=>{
   if(e.key==='Escape'){ closeSheet(); return; }
   if(e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey) return;
   if(document.body.classList.contains('s-nav')) return;
+  if(view==='quiz'){
+    const Z=K.quiz, done=Z.ans[Z.qs[Z.i]]!==undefined;
+    if(e.key==='ArrowRight'){ e.preventDefault(); go(1); }
+    else if(e.key==='ArrowLeft'){ e.preventDefault(); go(-1); }
+    else if(e.key==='Enter'){ e.preventDefault(); if(Z.i<Z.qs.length-1) go(1); else finishQuiz(); }
+    else if(e.key===' '){ e.preventDefault(); if(done) setExp(!K.exp); }
+    else { const i=LET.indexOf(e.key.toUpperCase()); if(i>=0&&!done){ e.preventDefault(); answer(i); } }
+    return;
+  }
+  if(view!=='study') return;
   if(e.key==='ArrowRight'){ e.preventDefault(); go(1); }
   else if(e.key==='ArrowLeft'){ e.preventDefault(); go(-1); }
   else if(e.key===' '||e.key==='Enter'){ e.preventDefault(); if(pos<deck.length) setExp(!K.exp); else go(1); }
@@ -297,7 +439,7 @@ addEventListener('keydown',e=>{
   m.addEventListener('touchstart',e=>{
     if(e.touches.length!==1){x0=null;return;}
     x0=e.touches[0].clientX; y0=e.touches[0].clientY; t0=Date.now(); axis=null;
-    card=m.querySelector('.scard');
+    card=view==='result'?null:m.querySelector('.scard');
   },{passive:true});
   m.addEventListener('touchmove',e=>{
     if(x0===null||!card) return;
@@ -306,7 +448,7 @@ addEventListener('keydown',e=>{
       axis=Math.abs(dx)>Math.abs(dy)*1.3?'x':'y'; }
     if(axis!=='x') return;
     // 到頭或到底時阻力變大，提示沒有下一張
-    const edge=(dx>0&&pos===0&&gi===0)||(dx<0&&pos>=deck.length&&gi>=G.length-1);
+    const edge=!canGo(dx<0?1:-1);
     card.style.transition='none';
     card.style.transform=`translateX(${edge?dx/4:dx}px) rotate(${(edge?dx/4:dx)/40}deg)`;
   },{passive:true});
@@ -317,7 +459,7 @@ addEventListener('keydown',e=>{
     if(!c||!isX) return;
     const fling=Math.abs(dx)>80||(Math.abs(dx)>35&&dt<260);
     const d=dx<0?1:-1;
-    const can=d>0 ? !(pos>=deck.length&&gi>=G.length-1) : !(pos===0&&gi===0);
+    const can=canGo(d);
     if(fling&&can&&!String(getSelection())){
       c.style.transition='transform .16s ease-in,opacity .16s ease-in';
       c.style.transform=`translateX(${dx<0?-115:115}%)`; c.style.opacity='0';
@@ -335,7 +477,9 @@ function route(){
   document.body.classList.toggle('mode-study',on);
   if(on){
     if(typeof closeSheets==='function') closeSheets();
-    build(); drawSide(); drawMain(); window.scrollTo(0,0);
+    build();
+    view = K.quiz && ((K.view==='quiz'&&!K.quiz.done) || K.view==='result') ? K.view : 'study';
+    drawMB(); drawSide(); drawMain(); window.scrollTo(0,0);
   } else closeSheet();
 }
 addEventListener('hashchange',route);
