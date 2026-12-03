@@ -6,7 +6,7 @@ const KLS='cehstudy_v1';
 const DOM_ORDER=['D1','D2','D3','D4','D5','D6','D7','D8','D9'];
 const TIER_KEYS=['short','mid','long'];
 const SIZES=[[10,'10 題'],[20,'20 題'],[30,'30 題'],[50,'50 題'],[0,'不分組']];
-const DEF={dom:'all',tiers:[],size:20,only:false,exp:false,rnd:false,shuf:false,seed:1};   // tiers 空陣列＝全部長度
+const DEF={dom:'all',tiers:[],size:20,only:false,exp:false,rnd:false,shuf:false,seed:1,rote:0,rcat:'all'};   // tiers 空陣列＝全部長度
 
 let K=kload();
 function kload(){
@@ -21,6 +21,13 @@ function ksave(){ try{localStorage.setItem(KLS,JSON.stringify(K));}catch(e){} }
 const $=id=>document.getElementById(id);
 const dlabel=c=>(DOMS.find(d=>d[0]===c)||[,'其他'])[1];
 const isPhone=()=>matchMedia('(max-width:720px)').matches;
+// 必背題庫（rote.js）：{題號:[分類, 等級, 要背的重點]}；等級 2＝純記憶，1＝情境能縮小範圍但最後靠記憶
+const RT=window.ROTE||{};
+const RCATS=[['law','法規標準'],['model','模型分類'],['crypto','密碼學'],['spec','規格數字'],['tool','工具'],['term','名詞']];
+const rcLabel=c=>(RCATS.find(x=>x[0]===c)||[,''])[1];
+const inRote=q=>{ const r=RT[q.n]; return !!r && r[1]>=K.rote && (K.rcat==='all'||r[0]===K.rcat); };
+function skey(q,cls){ const r=RT[q.n]; if(!r) return '';
+  return `<div class="${cls||'skey'}"><b>${r[1]>1?'純背':'要背'}</b><span>${esc(r[2])}</span><em>${rcLabel(r[0])}</em></div>`; }
 
 const app=$('studyApp');
 app.innerHTML=`
@@ -42,13 +49,14 @@ app.innerHTML=`
 
 /* ---------- 範圍與分組 ---------- */
 let G=[], gi=0, deck=[], pos=0, anim='';
-const scopeKey=()=>K.dom+'|'+(K.tiers.length?K.tiers.join('+'):'all')+'|'+K.size+(K.shuf?'|r'+K.seed:'');
+const scopeKey=()=>K.dom+'|'+(K.tiers.length?K.tiers.join('+'):'all')+(K.rote?'|m'+K.rote+K.rcat:'')+'|'+K.size+(K.shuf?'|r'+K.seed:'');
 const gkey=()=>scopeKey()+'|'+gi;
 function scope(){
   let d=DATA;
   if(K.dom==='wrong') d=d.filter(q=>S.wrong[q.n]);
   else if(K.dom!=='all') d=d.filter(q=>DMAP[q.n]===K.dom);
   if(K.tiers.length) d=d.filter(q=>K.tiers.includes(q.t));
+  if(K.rote) d=d.filter(inRote);
   // 隨機：整個範圍先洗牌再分組，每組都是混在一起的題目；同一個 seed 洗出來的順序固定
   if(K.shuf){ d=d.slice(); let seed=hash('shuf'+K.seed);
     for(let i=d.length-1;i>0;i--){ seed=(seed*1103515245+12345)&0x7fffffff;
@@ -115,7 +123,7 @@ function startQuiz(ns,label){
   K.quiz={label,gi,gk:gkey(),qs,i:0,ans:{},done:false};
   closeSheet(); setView('quiz'); anim='in-r'; drawMain(); anim=''; drawSide(); window.scrollTo({top:0});
 }
-function quizGroup(){ startQuiz(deck.map(q=>q.n),`第 ${gi+1} 組`); }
+function quizGroup(){ startQuiz(deck.map(q=>q.n),(K.rote?(K.rote>1?"純背":"必背")+(K.rcat!=="all"?" "+rcLabel(K.rcat):"")+" · ":"")+`第 ${gi+1} 組`); }
 const isWrong=(Z,n)=>{ const g=Z.ans[n]; return g===undefined||!QM.get(n).a.includes(g); };
 function qStats(){
   const Z=K.quiz; let ok=0,done=0;
@@ -167,6 +175,7 @@ function drawQuiz(){
       ? `<div class="opt ${q.a.includes(i)?'ok':i===given?'no':'dim'}"><span class="k">${LET[i]}</span><span class="tx">${esc(t)}</span></div>`
       : `<button class="opt" type="button" data-sact="qa" data-i="${i}"><span class="k">${LET[i]}</span><span class="tx">${esc(t)}</span></button>`).join('')}</div>
     ${done?`<div class="qres"><span class="verdict ${right?'y':'n'}">${right?'答對':'答錯'}<b>${right?'':'你選 '+LET[given]+' · '}正解 ${sol}</b></span></div>
+    ${skey(q)}
     <div class="sx${K.exp?' open':''}" id="sx">
       <button class="sx-t" data-sact="exp"><span>詳解</span><span class="sx-ans">正解 ${sol}</span><i aria-hidden="true">▾</i></button>
       <div class="sx-b"><div class="body">${esc(q.e)}</div></div>
@@ -197,7 +206,8 @@ function drawResult(){
     ${wrong.length?`<h4 class="qwh">答錯的題目</h4><div class="qwl">${wrong.map(n=>{ const q=QM.get(n), g=Z.ans[n];
       return `<div class="qw"><div class="qw-h"><span class="qno">Q${n}</span><span class="qw-s">${esc(q.q)}</span></div>
         ${g===undefined?'<p class="qw-y">沒作答</p>':`<p class="qw-y"><b>${LET[g]}</b>${esc(q.o[g])}</p>`}
-        <p class="qw-a"><b>${q.a.map(x=>LET[x]).join('/')}</b>${q.a.map(x=>esc(q.o[x])).join('　/　')}</p></div>`; }).join('')}</div>`:''}
+        <p class="qw-a"><b>${q.a.map(x=>LET[x]).join('/')}</b>${q.a.map(x=>esc(q.o[x])).join('　/　')}</p>
+        ${RT[n]?`<p class="qw-k">${esc(RT[n][2])}</p>`:''}</div>`; }).join('')}</div>`:''}
   </div>`;
   $('snav').innerHTML='';
 }
@@ -206,6 +216,7 @@ function drawResult(){
 function head(){
   const sl = (K.dom==='wrong'?'錯題本':K.dom==='all'?'全部':dlabel(K.dom))
     + (K.tiers.length?' · '+K.tiers.map(k=>TIERS.find(t=>t.k===k).label).join('＋'):'')
+    + (K.rote?' · '+(K.rote>1?'純背':'必背')+(K.rcat!=='all'?' '+rcLabel(K.rcat):''):'')
     + (K.shuf?' · 隨機':'');
   const len=deck.length;
   $('ssub').textContent = len
@@ -222,6 +233,7 @@ function drawMain(){
     m.innerHTML=`<div class="card done"><div class="big">0</div>
       <p class="empty" style="font-size:14px;margin-top:12px">${K.dom==='wrong'
         ?'錯題本是空的。在練習或模擬考答錯、或在這裡按「標成錯題」的題目會收進來。'
+        :K.rote?'這個領域／長度裡沒有這類必背題，換一個分類或把領域切回「全部」。'
         :'這個範圍沒有題目，換一個領域或長度。'}</p></div>`;
     $('snav').innerHTML=''; return;
   }
@@ -242,6 +254,7 @@ function drawMain(){
       ${flagBtn(q)}
     </div>
     <div class="sans"><b>正解 ${sol}</b><span>${q.a.map(i=>esc(q.o[i])).join('　/　')}</span></div>
+    ${skey(q)}
     <div class="stem">${mark(q.q)}</div>
     <div class="opts">${shown.map(([t,i])=>`<div class="opt ${q.a.includes(i)?'ok':'dim'}">
       <span class="k">${LET[i]}</span><span class="tx">${esc(t)}</span></div>`).join('')}</div>
@@ -296,11 +309,22 @@ function chip(k,v,label,n,on,extra){
 function drawSide(){
   const s=$('sside'), st=s.scrollTop;
   const wn=Object.keys(S.wrong).length;
-  const doms=[chip('dom','all','全部',DATA.length,K.dom==='all')]
-    .concat(DOM_ORDER.map(c=>chip('dom',c,`<i class="dd"></i>${esc(dlabel(c))}`,(DOMQ[c]||[]).length,K.dom===c,` data-d="${c}"`)))
-    .concat(chip('dom','wrong','錯題本',wn,K.dom==='wrong'));
+  // 開了必背時，領域和長度的題數都只算必背題
+  const pool=K.rote?DATA.filter(inRote):DATA;
+  const doms=[chip('dom','all','全部',pool.length,K.dom==='all')]
+    .concat(DOM_ORDER.map(c=>chip('dom',c,`<i class="dd"></i>${esc(dlabel(c))}`,pool.filter(q=>DMAP[q.n]===c).length,K.dom===c,` data-d="${c}"`)))
+    .concat(chip('dom','wrong','錯題本',K.rote?pool.filter(q=>S.wrong[q.n]).length:wn,K.dom==='wrong'));
   // 長度的題數跟著目前選的領域算
-  const inDom = K.dom==='wrong'?DATA.filter(q=>S.wrong[q.n]):K.dom==='all'?DATA:DATA.filter(q=>DMAP[q.n]===K.dom);
+  const inDom = K.dom==='wrong'?pool.filter(q=>S.wrong[q.n]):K.dom==='all'?pool:pool.filter(q=>DMAP[q.n]===K.dom);
+  // 必背分類的題數跟著領域與長度算
+  const rbase=(K.dom==='wrong'?DATA.filter(q=>S.wrong[q.n]):K.dom==='all'?DATA:DATA.filter(q=>DMAP[q.n]===K.dom))
+    .filter(q=>RT[q.n]&&(!K.tiers.length||K.tiers.includes(q.t)));
+  const rlv=rbase.filter(q=>RT[q.n][1]>=(K.rote||1));
+  const rote=[chip('rote','0','全部題目',undefined,!K.rote),
+    chip('rote','1','必背題',rbase.length,K.rote===1),
+    chip('rote','2','只看純背',rbase.filter(q=>RT[q.n][1]>1).length,K.rote===2)];
+  const rcats=[chip('rcat','all','全部分類',rlv.length,K.rcat==='all')]
+    .concat(RCATS.map(([c,l])=>chip('rcat',c,l,rlv.filter(q=>RT[q.n][0]===c).length,K.rcat===c)));
   const tiers=[chip('tier','all','全部長度',undefined,!K.tiers.length)]
     .concat(TIER_KEYS.map(k=>{ const t=TIERS.find(x=>x.k===k);
       return chip('tier',k,t.label,inDom.filter(q=>q.t===k).length,K.tiers.includes(k)); }));
@@ -309,6 +333,9 @@ function drawSide(){
   const theme=($('theme')||{}).textContent||'主題';
   s.innerHTML=`
     <div class="sheet-h"><b>組別與設定</b><button class="ic" data-sact="close">完成</button></div>
+    <div class="panel"><h4>必背題庫</h4><div class="chips">${rote.join('')}</div>
+      ${K.rote?`<div class="chips">${rcats.join('')}</div>`:''}
+      <p class="empty rnote">答案取決於教材或法規、標準的特定名詞與數字，光靠滲透測試經驗推不出來的題目。「純背」是完全只能靠記憶的那些。</p></div>
     <div class="panel"><h4>範圍</h4><div class="chips">${doms.join('')}</div><div class="chips">${tiers.join('')}</div>
       <div class="chips">${chip('shuf','0','依題號',undefined,!K.shuf)}${chip('shuf','1','隨機',undefined,K.shuf)}${K.shuf?'<button class="chip" data-sact="reshuf">重新洗牌</button>':''}</div></div>
     <div class="panel"><h4>每組題數</h4><div class="chips">${sizes.join('')}</div></div>
@@ -380,6 +407,8 @@ app.addEventListener('click',e=>{
       if(S.wrong[q.n]) delete S.wrong[q.n]; else S.wrong[q.n]={c:domName(q.n)};
       save(); b.outerHTML=flagBtn(q); drawSide(); break;
     case 'dom': K.dom=v; ksave(); rescope(); break;
+    case 'rote': K.rote=+v; if(!K.rote) K.rcat='all'; ksave(); rescope(); break;
+    case 'rcat': K.rcat=v; ksave(); rescope(); break;
     case 'shuf': K.shuf=v==='1'; ksave(); rescope(); break;
     case 'reshuf': {
       // 換一個 seed 重新洗；舊順序的進度用不到了，一併清掉

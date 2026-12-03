@@ -114,3 +114,18 @@ body.s-quiz #studyApp .mbtns{display:flex}
   .qw{padding:12px 18px}
   .sqz{min-height:46px}
 }
+
+/* ===== 必背題庫 ===== */
+.skey{display:flex;align-items:baseline;gap:10px;padding:10px 22px;background:var(--warn-soft);color:var(--warn);
+  border-bottom:1px solid var(--line-2);font-size:14.5px;line-height:1.6}
+.skey b{flex:none;font-size:11.5px;font-weight:600;letter-spacing:.06em;border:1px solid currentColor;border-radius:20px;padding:0 8px}
+.skey span{min-width:0;font-weight:500;color:var(--ink)}
+.skey em{flex:none;margin-left:auto;font-style:normal;font-size:11.5px;opacity:.85}
+.qcard .skey{border-top:1px solid var(--line-2);margin-top:4px}
+.qw-k{margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--warn)}
+.qw-k::before{content:'要背　';font-weight:600}
+.rnote{margin:2px 0 0;font-size:12.5px;line-height:1.6}
+@media (max-width:720px){
+  .skey{padding:10px 18px;font-size:15px;flex-wrap:wrap;gap:4px 10px}
+  .skey span{flex:1 1 60%}
+}
