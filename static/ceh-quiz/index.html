@@ -332,7 +332,7 @@ body.mode-rev #openF.on::after{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <link rel="stylesheet" href="exam.css?v=3">
-<link rel="stylesheet" href="study.css?v=4">
+<link rel="stylesheet" href="study.css?v=5">
 </head>
 
 <body>
@@ -615,7 +615,7 @@ function render(){
   const box=c.querySelector('#opts');
   q.o.forEach((txt,i)=>{
     const b=document.createElement('button'); b.className='opt'; b.type='button';
-    b.innerHTML=`<span class="k">${LET[i]}</span><span class="tx">${esc(txt)}</span>`;
+    b.innerHTML=`<span class="k" translate="no">${LET[i]}</span><span class="tx">${esc(txt)}</span>`;
     if(shown){
       b.disabled=true;
       if(q.a.includes(i)) b.classList.add('ok');
@@ -650,7 +650,7 @@ function showExp(q,given){
   }else{
     const right=q.a.includes(given);
     head=`<div class="verdict ${right?'y':'n'}">${right?'答對':'答錯'}`
-       + `<b>你選 ${LET[given]}${right?'':' · 正解 '+sol}</b></div>`;
+       + `<b translate="no">你選 ${LET[given]}${right?'':' · 正解 '+sol}</b></div>`;
   }
   const redo = given!==undefined ? `<button class="ic" id="redo">重做這題</button>` : '';
   const sr=S.srs[q.n], right=given!==undefined&&q.a.includes(given);
@@ -852,9 +852,9 @@ document.getElementById('srcline').textContent=`312-50v13 · ${DATA.length} 題 
 rebuild();
 </script>
 <div id="examApp"></div>
-<script src="exam.js?v=3"></script>
+<script src="exam.js?v=4"></script>
 <div id="studyApp"></div>
-<script src="rote.js?v=1"></script><script src="study.js?v=5"></script>
+<script src="rote.js?v=1"></script><script src="conf.js?v=1"></script><script src="study.js?v=6"></script>
 </body>
 
 </html>

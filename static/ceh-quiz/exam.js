@@ -259,7 +259,7 @@ function drawRun(){
       <button class="flag xflag" data-act="flag" data-on="${E.flag[qn]?1:0}">${E.flag[qn]?'已標記':'標記'}</button></div>
     <div class="stem">${highlight(q.q,E.hl)}</div>
     <div class="opts">${q.o.map((t,i)=>`<button class="opt${given===i?' picked':''}" data-act="ans" data-i="${i}" aria-pressed="${given===i}">
-      <span class="k">${LET[i]}</span><span class="tx">${esc(t)}</span></button>`).join('')}</div>
+      <span class="k" translate="no">${LET[i]}</span><span class="tx">${esc(t)}</span></button>`).join('')}</div>
   </div>`;
   const last=E.i===n-1;
   $('xnav').innerHTML=`<button class="btn" data-act="prev" ${E.i===0?'disabled':''}>上一題</button>
@@ -335,14 +335,14 @@ function drawReview(){
   $('xrail').style.width=((V.idx+1)/list.length*100)+'%';
   const sol=q.a.map(x=>LET[x]).join('/');
   const verdict= s==='un'?`<div class="verdict r">未作答<b>正解 ${sol}</b></div>`
-    : `<div class="verdict ${s==='ok'?'y':'n'}">${s==='ok'?'答對':'答錯'}<b>你選 ${LET[g]}${s==='ok'?'':' · 正解 '+sol}</b></div>`;
+    : `<div class="verdict ${s==='ok'?'y':'n'}">${s==='ok'?'答對':'答錯'}<b translate="no">你選 ${LET[g]}${s==='ok'?'':' · 正解 '+sol}</b></div>`;
   $('xmain').innerHTML=`<div class="card" data-d="${DMAP[qn]}">
     <div class="meta"><span class="qno">第 ${i+1} 題</span><span class="dot"></span>
       <span class="cat">${esc(dlabel(DMAP[qn]))}<span class="ce"> · Q${qn}</span></span>
       ${h.flag[qn]?'<span class="xbadge">考試時有標記</span>':''}</div>
     <div class="stem">${mark(q.q)}</div>
     <div class="opts">${q.o.map((t,k)=>`<button class="opt ${q.a.includes(k)?'ok':k===g?'no':'dim'}" disabled>
-      <span class="k">${LET[k]}</span><span class="tx">${esc(t)}</span></button>`).join('')}</div>
+      <span class="k" translate="no">${LET[k]}</span><span class="tx">${esc(t)}</span></button>`).join('')}</div>
     <div class="exp" id="xexp"><div class="sheet-h"><b>詳解</b><button class="ic" data-act="close">關閉</button></div>
       <div class="vrow">${verdict}</div><h3>詳解 &middot; 中文</h3><div class="body">${esc(q.e)}</div></div>
   </div>`;

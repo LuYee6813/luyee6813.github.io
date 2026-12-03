@@ -129,3 +129,38 @@ body.s-quiz #studyApp .mbtns{display:flex}
   .skey{padding:10px 18px;font-size:15px;flex-wrap:wrap;gap:4px 10px}
   .skey span{flex:1 1 60%}
 }
+
+/* ===== 易混淆題組 ===== */
+.scf{margin:4px 22px 16px;border:1px solid var(--line-2);border-left:3px solid var(--accent);border-radius:10px;
+  background:var(--surface-2);overflow:hidden}
+.scf-h{display:flex;align-items:baseline;gap:10px;padding:10px 14px 6px}
+.scf-h b{flex:none;font-size:11.5px;font-weight:600;letter-spacing:.06em;color:var(--accent-ink);
+  background:var(--accent-soft);border-radius:20px;padding:1px 9px}
+.scf-h span{font-weight:600;font-size:14px;min-width:0}
+.scf-h em{margin-left:auto;flex:none;font-style:normal;font-size:11.5px;color:var(--muted)}
+.scf-tip{margin:0 14px 8px;font-size:13px;line-height:1.6;color:var(--ink-2)}
+.scf-l{list-style:none;margin:0;padding:0 0 4px}
+.scf-l li{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:baseline;padding:7px 14px;
+  border-top:1px solid var(--line-2);font-size:14px;line-height:1.6}
+.scf-l li.me{background:var(--accent-soft)}
+.scf-l li.me .scf-k{color:var(--accent-ink);font-weight:600}
+.scf-n{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent);padding:2px 0;
+  text-decoration:underline dotted;text-underline-offset:3px;text-align:left}
+.scf-n:disabled{text-decoration:none;color:var(--accent-ink);cursor:default;opacity:1}
+.scf-n small{display:block;font-size:10.5px;font-weight:500;font-family:inherit}
+.scf-k{min-width:0;color:var(--ink-2)}
+.scf-p{display:none;grid-column:1/-1;margin:6px 0 2px;padding:10px 12px;border-radius:8px;
+  background:var(--surface);border:1px solid var(--line-2)}
+.scf-l li.open .scf-p{display:block}
+.scf-l li.open .scf-n{text-decoration:none}
+.scf-q{margin:0;font-size:13.5px;line-height:1.7;color:var(--ink-2)}
+.scf-a{margin:8px 0 0;font-size:13.5px;color:var(--ok);font-weight:500;display:flex;gap:8px}
+.scf-a b{font-family:var(--mono);font-size:12px;flex:none}
+.qcard .scf{margin-top:12px}
+.qw-c{margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--accent-ink)}
+.qw-c::before{content:'易混淆　';font-weight:600}
+@media (max-width:720px){
+  .scf{margin:4px 14px 16px}
+  .scf-l li{font-size:14.5px;padding:9px 12px}
+  .scf-n{font-size:12.5px;padding:4px 0}
+}
