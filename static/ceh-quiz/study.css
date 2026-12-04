@@ -159,6 +159,18 @@ body.s-quiz #studyApp .mbtns{display:flex}
 .qcard .scf{margin-top:12px}
 .qw-c{margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--accent-ink)}
 .qw-c::before{content:'易混淆　';font-weight:600}
+/* 答案矛盾題：和易混淆框同一套版面，換成警示的紅色 */
+.scf.scx{border-left-color:var(--bad)}
+.scx .scf-h b{color:var(--bad);background:var(--bad-soft)}
+.scx .scf-l li.me{background:var(--bad-soft)}
+.scx .scf-l li.me .scf-k{color:var(--bad)}
+.scx .scf-n{color:var(--bad)}
+.scx .scf-n:disabled{color:var(--bad)}
+.scf-pk{font-style:normal;font-size:11px;font-weight:600;color:var(--ok);border:1px solid currentColor;
+  border-radius:20px;padding:0 7px;margin-right:6px;white-space:nowrap}
+.qw-c.qw-x{color:var(--bad)}
+.qw-c.qw-x::before{content:'答案矛盾　'}
+.scx+.scf{margin-top:0}
 @media (max-width:720px){
   .scf{margin:4px 14px 16px}
   .scf-l li{font-size:14.5px;padding:9px 12px}
