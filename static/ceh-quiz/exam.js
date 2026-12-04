@@ -344,7 +344,7 @@ function drawReview(){
     <div class="opts">${q.o.map((t,k)=>`<button class="opt ${q.a.includes(k)?'ok':k===g?'no':'dim'}" disabled>
       <span class="k" translate="no">${LET[k]}</span><span class="tx">${esc(t)}</span></button>`).join('')}</div>
     <div class="exp" id="xexp"><div class="sheet-h"><b>詳解</b><button class="ic" data-act="close">關閉</button></div>
-      <div class="vrow">${verdict}</div><h3>詳解 &middot; 中文</h3><div class="body">${esc(q.e)}</div></div>
+      <div class="vrow">${verdict}</div>${audNote(q)}<h3>詳解 &middot; 中文</h3><div class="body">${esc(q.e)}</div></div>
   </div>`;
   $('xnav').innerHTML=`<button class="btn" data-act="rprev" ${V.idx===0?'disabled':''}>上一題</button>
     <button class="btn mid" id="xexpbtn" data-act="exp">看解答</button>

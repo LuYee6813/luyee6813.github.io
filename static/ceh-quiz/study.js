@@ -6,7 +6,7 @@ const KLS='cehstudy_v1';
 const DOM_ORDER=['D1','D2','D3','D4','D5','D6','D7','D8','D9'];
 const TIER_KEYS=['short','mid','long'];
 const SIZES=[[10,'10 題'],[20,'20 題'],[30,'30 題'],[50,'50 題'],[0,'不分組']];
-const DEF={dom:'all',tiers:[],size:20,only:false,exp:false,rnd:false,shuf:false,seed:1,rote:0,rcat:'all',conf:false};   // tiers 空陣列＝全部長度
+const DEF={dom:'all',tiers:[],size:20,only:false,exp:false,rnd:false,shuf:false,seed:1,rote:0,rcat:'all',conf:false,aud:false};   // tiers 空陣列＝全部長度
 
 let K=kload();
 function kload(){
@@ -33,6 +33,7 @@ const CS=mkSet(window.CONF||[]), XS=mkSet(window.CLASH||[]);
 const CF=CS.G, CK=CS.clue, CQN=CS.qn;
 // K.conf：false＝不限，true＝只看易混淆題，'x'＝只看答案矛盾題
 const act=()=>K.conf==='x'?XS:K.conf?CS:null;
+const AUDN=Object.keys(AUD).length;
 const setLabel=()=>K.conf==='x'?'答案矛盾':K.conf?'易混淆':'';
 const inRote=q=>{ const r=RT[q.n]; return !!r && r[1]>=K.rote && (K.rcat==='all'||r[0]===K.rcat); };
 // 易混淆：列出同組每一題的辨別句，本題標出來；點別題的題號展開那題的題幹與正解
@@ -69,7 +70,7 @@ app.innerHTML=`
 
 /* ---------- 範圍與分組 ---------- */
 let G=[], gi=0, deck=[], pos=0, anim='';
-const scopeKey=()=>K.dom+'|'+(K.tiers.length?K.tiers.join('+'):'all')+(K.rote?'|m'+K.rote+K.rcat:'')+(K.conf?'|'+(K.conf==='x'?'x':'c'):'')+'|'+K.size+(K.shuf?'|r'+K.seed:'');
+const scopeKey=()=>K.dom+'|'+(K.tiers.length?K.tiers.join('+'):'all')+(K.rote?'|m'+K.rote+K.rcat:'')+(K.aud?'|a':'')+(K.conf?'|'+(K.conf==='x'?'x':'c'):'')+'|'+K.size+(K.shuf?'|r'+K.seed:'');
 const gkey=()=>scopeKey()+'|'+gi;
 function scope(){
   let d=DATA;
@@ -77,6 +78,7 @@ function scope(){
   else if(K.dom!=='all') d=d.filter(q=>DMAP[q.n]===K.dom);
   if(K.tiers.length) d=d.filter(q=>K.tiers.includes(q.t));
   if(K.rote) d=d.filter(inRote);
+  if(K.aud) d=d.filter(q=>AUD[q.n]);
   if(K.conf){
     // 一組裡只要有一題符合範圍，整組都帶進來，而且排在一起方便比對；隨機時打亂的是組的順序
     const A=act();
@@ -158,7 +160,7 @@ function startQuiz(ns,label){
   K.quiz={label,gi,gk:gkey(),qs,i:0,ans:{},done:false};
   closeSheet(); setView('quiz'); anim='in-r'; drawMain(); anim=''; drawSide(); window.scrollTo({top:0});
 }
-function quizGroup(){ startQuiz(deck.map(q=>q.n),(K.conf?setLabel()+' · ':'')+(K.rote?(K.rote>1?"純背":"必背")+(K.rcat!=="all"?" "+rcLabel(K.rcat):"")+" · ":"")+`第 ${gi+1} 組`); }
+function quizGroup(){ startQuiz(deck.map(q=>q.n),(K.aud?'答案複查 · ':'')+(K.conf?setLabel()+' · ':'')+(K.rote?(K.rote>1?"純背":"必背")+(K.rcat!=="all"?" "+rcLabel(K.rcat):"")+" · ":"")+`第 ${gi+1} 組`); }
 const isWrong=(Z,n)=>{ const g=Z.ans[n]; return g===undefined||!QM.get(n).a.includes(g); };
 function qStats(){
   const Z=K.quiz; let ok=0,done=0;
@@ -210,7 +212,7 @@ function drawQuiz(){
       ? `<div class="opt ${q.a.includes(i)?'ok':i===given?'no':'dim'}"><span class="k" translate="no">${LET[i]}</span><span class="tx">${esc(t)}</span></div>`
       : `<button class="opt" type="button" data-sact="qa" data-i="${i}"><span class="k" translate="no">${LET[i]}</span><span class="tx">${esc(t)}</span></button>`).join('')}</div>
     ${done?`<div class="qres"><span class="verdict ${right?'y':'n'}">${right?'答對':'答錯'}<b translate="no">${right?'':'你選 '+LET[given]+' · '}正解 ${sol}</b></span></div>
-    ${skey(q)}${confBox(q)}
+    ${audNote(q)}${skey(q)}${confBox(q)}
     <div class="sx${K.exp?' open':''}" id="sx">
       <button class="sx-t" data-sact="exp"><span>詳解</span><span class="sx-ans" translate="no">正解 ${sol}</span><i aria-hidden="true">▾</i></button>
       <div class="sx-b"><div class="body">${esc(q.e)}</div></div>
@@ -252,7 +254,7 @@ function head(){
   const sl = (K.dom==='wrong'?'錯題本':K.dom==='all'?'全部':dlabel(K.dom))
     + (K.tiers.length?' · '+K.tiers.map(k=>TIERS.find(t=>t.k===k).label).join('＋'):'')
     + (K.rote?' · '+(K.rote>1?'純背':'必背')+(K.rcat!=='all'?' '+rcLabel(K.rcat):''):'')
-    + (K.conf?' · '+setLabel():'')
+    + (K.aud?' · 答案複查':'')+(K.conf?' · '+setLabel():'')
     + (K.shuf?' · 隨機':'');
   const len=deck.length;
   $('ssub').textContent = len
@@ -292,7 +294,7 @@ function drawMain(){
       ${flagBtn(q)}
     </div>
     <div class="sans"><b translate="no">正解 ${sol}</b><span>${q.a.map(i=>esc(q.o[i])).join('　/　')}</span></div>
-    ${skey(q)}
+    ${audNote(q)}${skey(q)}
     <div class="stem">${mark(q.q)}</div>
     <div class="opts">${shown.map(([t,i])=>`<div class="opt ${q.a.includes(i)?'ok':'dim'}">
       <span class="k" translate="no">${LET[i]}</span><span class="tx">${esc(t)}</span></div>`).join('')}</div>
@@ -351,11 +353,11 @@ function drawSide(){
   // 開了必背時，領域和長度的題數都只算必背題
   // 開了易混淆時，符合的題目會把整個題組帶進來，題數也照整組算
   const A=act();
-  const pool=DATA.filter(q=>(!K.rote||inRote(q))&&(!A||A.map[q.n]!==undefined));
+  const pool=DATA.filter(q=>(!K.rote||inRote(q))&&(!K.aud||AUD[q.n])&&(!A||A.map[q.n]!==undefined));
   const cnt=a=>A?[...new Set(a.map(q=>A.map[q.n]))].reduce((t,i)=>t+A.G[i].m.length,0):a.length;
   const doms=[chip('dom','all','全部',cnt(pool),K.dom==='all')]
     .concat(DOM_ORDER.map(c=>chip('dom',c,`<i class="dd"></i>${esc(dlabel(c))}`,cnt(pool.filter(q=>DMAP[q.n]===c)),K.dom===c,` data-d="${c}"`)))
-    .concat(chip('dom','wrong','錯題本',K.rote||K.conf?cnt(pool.filter(q=>S.wrong[q.n])):wn,K.dom==='wrong'));
+    .concat(chip('dom','wrong','錯題本',K.rote||K.conf||K.aud?cnt(pool.filter(q=>S.wrong[q.n])):wn,K.dom==='wrong'));
   // 長度的題數跟著目前選的領域算
   const inDom = K.dom==='wrong'?pool.filter(q=>S.wrong[q.n]):K.dom==='all'?pool:pool.filter(q=>DMAP[q.n]===K.dom);
   // 必背分類的題數跟著領域與長度算
@@ -378,6 +380,8 @@ function drawSide(){
     <div class="panel"><h4>必背題庫</h4><div class="chips">${rote.join('')}</div>
       ${K.rote?`<div class="chips">${rcats.join('')}</div>`:''}
       <p class="empty rnote">答案取決於教材或法規、標準的特定名詞與數字，光靠滲透測試經驗推不出來的題目。「純背」是完全只能靠記憶的那些。</p></div>
+    <div class="panel"><h4>答案複查</h4><div class="chips">${chip('aud',K.aud?'0':'1','只看更正與爭議題',AUDN,K.aud)}</div>
+      <p class="empty rnote">逐題重新作答、和題庫答案比對後，判定題庫答錯的題目已直接改成正確答案（卡片上標「已更正答案」），兩個答案都說得通的標「答案有爭議」。</p></div>
     <div class="panel"><h4>易混淆題組 <span class="sgc">${CF.length} 組</span></h4><div class="chips">${chip('conf',K.conf===true?'0':'1','只看易混淆題',CQN,K.conf===true)}</div>
       <p class="empty rnote">選項或題幹和別題很像、答案卻不一樣的題目。同一組排在一起，卡片下方列出每題的辨別句，點題號可以展開那題對照。</p></div>
     <div class="panel"><h4>答案矛盾題 <span class="sgc">${XS.G.length} 組</span></h4><div class="chips">${chip('conf',K.conf==='x'?'0':'x','只看答案矛盾題',XS.qn,K.conf==='x')}</div>
@@ -459,6 +463,7 @@ app.addEventListener('click',e=>{
     case 'dom': K.dom=v; ksave(); rescope(); break;
     case 'rote': K.rote=+v; if(!K.rote) K.rcat='all'; ksave(); rescope(); break;
     case 'rcat': K.rcat=v; ksave(); rescope(); break;
+    case 'aud': K.aud=v==='1'; ksave(); rescope(); break;
     case 'conf': K.conf=v==='x'?'x':v==='1'; ksave(); rescope(); break;
     case 'peek': b.closest('li').classList.toggle('open'); break;
     case 'shuf': K.shuf=v==='1'; ksave(); rescope(); break;

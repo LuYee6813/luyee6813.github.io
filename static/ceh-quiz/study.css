@@ -176,3 +176,6 @@ body.s-quiz #studyApp .mbtns{display:flex}
   .scf-l li{font-size:14.5px;padding:9px 12px}
   .scf-n{font-size:12.5px;padding:4px 0}
 }
+/* 答案複查的提示框（樣式在 index.html 的 .aud） */
+#studyApp .aud{margin:12px 22px 4px}
+@media (max-width:720px){ #studyApp .aud{margin:12px 14px 4px} }
