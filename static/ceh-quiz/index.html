@@ -159,6 +159,11 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .aud p{margin:2px 0 0}
 .aud i{font-style:normal;font-family:var(--mono);font-weight:600}
 .aud .aud-n{color:var(--ink-2)}
+/* 題目標頭的標記：已更正、有爭議、答案矛盾 */
+.audb{font-size:11px;font-weight:600;letter-spacing:.04em;border-radius:20px;padding:2px 9px;white-space:nowrap;
+  color:var(--bad);background:var(--bad-soft)}
+.audb.q{color:var(--warn);background:var(--warn-soft)}
+.audb.x{background:none;border:1px solid currentColor;padding:1px 8px}
 .verdict.n{background:var(--bad-soft);color:var(--bad)}
 .verdict.r{background:var(--accent-soft);color:var(--accent-ink)}
 .verdict b{font-family:var(--mono);font-weight:600}
@@ -342,7 +347,7 @@ body.mode-rev #openF.on::after{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <link rel="stylesheet" href="exam.css?v=3">
-<link rel="stylesheet" href="study.css?v=7">
+<link rel="stylesheet" href="study.css?v=8">
 </head>
 
 <body>
@@ -429,6 +434,13 @@ const DATA = [{"n":1,"c":"網路與邊界攻擊","ce":"Network and Perimeter Hac
 // 'w'＝題庫答案判定有誤，直接改成建議答案（原答案存在 q.ka）；'q'＝有爭議，保留題庫答案、只加註
 const AUD=window.AUDIT||{};
 for(const q of DATA){ const r=AUD[q.n]; if(r&&r[0]==='w'){ q.ka=q.a; q.a=[r[2]]; } }
+// 題目標頭的小標記：已更正答案、答案有爭議，或屬於答案矛盾題組（clash.js，在主程式之後載入，所以呼叫時才讀）
+function audBadge(n){ const r=AUD[n];
+  if(r) return r[0]==='w'
+    ? `<span class="audb w" title="題庫原本答 ${LET[r[1]]}，複查後更正為 ${LET[r[2]]}">已更正答案</span>`
+    : `<span class="audb q" title="題庫答 ${LET[r[1]]}，${LET[r[4]]} 也說得通">答案有爭議</span>`;
+  return (window.CLASH||[]).some(g=>g.m.some(m=>m[0]===n)) ? `<span class="audb x" title="題庫裡同一題出現兩次、答案不同">答案矛盾</span>` : '';
+}
 function audNote(q){ const r=AUD[q.n]; if(!r) return '';
   const L=i=>`<i translate="no">${LET[i]}</i>`;
   return r[0]==='w'
@@ -619,6 +631,7 @@ function render(){
       <span class="qno">Q${q.n}</span><span class="dot"></span>
       <span class="cat">${esc((DOMS.find(x=>x[0]===DMAP[q.n])||[,q.ce])[1])}<span class="ce"> · ${esc(q.ce)}</span></span><span class="dot"></span>
       <span class="gauge ${tl.g}" title="${tl.label}"><i></i><i></i><i></i></span>
+      ${audBadge(q.n)}
       ${q.s?`<span class="snapbadge">${q.s==='tool'?'工具題':'名詞題'}</span>`:''}
       ${S.srs[q.n]&&!shown?`<span class="srsbadge b${S.srs[q.n].b}" title="記憶曲線的等級">${SRS_LABEL[S.srs[q.n].b]}</span>`:''}
       <button class="flag" id="flag" data-on="${S.wrong[q.n]?1:0}">${S.wrong[q.n]?'已標記錯題':'標記錯題'}</button>
@@ -873,9 +886,9 @@ document.getElementById('srcline').textContent=`312-50v13 · ${DATA.length} 題 
 rebuild();
 </script>
 <div id="examApp"></div>
-<script src="exam.js?v=5"></script>
+<script src="exam.js?v=6"></script>
 <div id="studyApp"></div>
-<script src="rote.js?v=2"></script><script src="conf.js?v=4"></script><script src="clash.js?v=2"></script><script src="study.js?v=8"></script>
+<script src="rote.js?v=2"></script><script src="conf.js?v=4"></script><script src="clash.js?v=2"></script><script src="study.js?v=9"></script>
 </body>
 
 </html>

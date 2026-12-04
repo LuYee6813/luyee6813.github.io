@@ -255,7 +255,7 @@ function drawRun(){
   $('xrail').style.width=((E.i+1)/n*100)+'%';
   $('xmain').innerHTML=`<div class="card" data-d="${DMAP[qn]}">
     <div class="meta"><span class="qno">第 ${E.i+1} 題</span><span class="dot"></span>
-      <span class="cat">${esc(dlabel(DMAP[qn]))}</span>
+      <span class="cat">${esc(dlabel(DMAP[qn]))}</span>${audBadge(qn)}
       <button class="flag xflag" data-act="flag" data-on="${E.flag[qn]?1:0}">${E.flag[qn]?'已標記':'標記'}</button></div>
     <div class="stem">${highlight(q.q,E.hl)}</div>
     <div class="opts">${q.o.map((t,i)=>`<button class="opt${given===i?' picked':''}" data-act="ans" data-i="${i}" aria-pressed="${given===i}">
@@ -339,7 +339,7 @@ function drawReview(){
   $('xmain').innerHTML=`<div class="card" data-d="${DMAP[qn]}">
     <div class="meta"><span class="qno">第 ${i+1} 題</span><span class="dot"></span>
       <span class="cat">${esc(dlabel(DMAP[qn]))}<span class="ce"> · Q${qn}</span></span>
-      ${h.flag[qn]?'<span class="xbadge">考試時有標記</span>':''}</div>
+      ${audBadge(qn)}${h.flag[qn]?'<span class="xbadge">考試時有標記</span>':''}</div>
     <div class="stem">${mark(q.q)}</div>
     <div class="opts">${q.o.map((t,k)=>`<button class="opt ${q.a.includes(k)?'ok':k===g?'no':'dim'}" disabled>
       <span class="k" translate="no">${LET[k]}</span><span class="tx">${esc(t)}</span></button>`).join('')}</div>

@@ -205,7 +205,7 @@ function drawQuiz(){
       <span class="qno">Q${q.n}</span><span class="dot"></span>
       <span class="cat">${esc(dlabel(DMAP[q.n])||q.c)}<span class="ce"> · ${esc(q.ce)}</span></span><span class="dot"></span>
       <span class="gauge ${tl.g}" title="${tl.label}"><i></i><i></i><i></i></span>
-      <span class="qtag">測驗</span>
+      ${audBadge(q.n)}<span class="qtag">測驗</span>
     </div>
     <div class="stem">${mark(q.q)}</div>
     <div class="opts">${q.o.map((t,i)=>done
@@ -241,7 +241,7 @@ function drawResult(){
       ${hasNext?'<button class="btn" data-sact="qnext">背下一組</button>':''}
     </div>
     ${wrong.length?`<h4 class="qwh">答錯的題目</h4><div class="qwl">${wrong.map(n=>{ const q=QM.get(n), g=Z.ans[n];
-      return `<div class="qw"><div class="qw-h"><span class="qno">Q${n}</span><span class="qw-s">${esc(q.q)}</span></div>
+      return `<div class="qw"><div class="qw-h"><span class="qno">Q${n}</span>${audBadge(n)}<span class="qw-s">${esc(q.q)}</span></div>
         ${g===undefined?'<p class="qw-y">沒作答</p>':`<p class="qw-y"><b translate="no">${LET[g]}</b>${esc(q.o[g])}</p>`}
         <p class="qw-a"><b translate="no">${q.a.map(x=>LET[x]).join('/')}</b>${q.a.map(x=>esc(q.o[x])).join('　/　')}</p>
         ${RT[n]?`<p class="qw-k">${esc(RT[n][2])}</p>`:''}${XS.clue[n]?`<p class="qw-c qw-x">${esc(XS.clue[n])}</p>`:''}${CK[n]?`<p class="qw-c">${esc(CK[n])}</p>`:''}</div>`; }).join('')}</div>`:''}
@@ -290,6 +290,7 @@ function drawMain(){
       <span class="qno">Q${q.n}</span><span class="dot"></span>
       <span class="cat">${esc(dlabel(DMAP[q.n])||q.c)}<span class="ce"> · ${esc(q.ce)}</span></span><span class="dot"></span>
       <span class="gauge ${tl.g}" title="${tl.label}"><i></i><i></i><i></i></span>
+      ${audBadge(q.n)}
       ${q.s?`<span class="snapbadge">${q.s==='tool'?'工具題':'名詞題'}</span>`:''}
       ${flagBtn(q)}
     </div>

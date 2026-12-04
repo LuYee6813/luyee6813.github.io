@@ -179,3 +179,4 @@ body.s-quiz #studyApp .mbtns{display:flex}
 /* 答案複查的提示框（樣式在 index.html 的 .aud） */
 #studyApp .aud{margin:12px 22px 4px}
 @media (max-width:720px){ #studyApp .aud{margin:12px 14px 4px} }
+.qw-h .audb{flex:none;align-self:center}
