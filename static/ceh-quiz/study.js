@@ -58,6 +58,7 @@ app.innerHTML=`
     <button data-go="practice" aria-pressed="false">練習</button>
     <button data-go="rev" aria-pressed="false"><span><span class="lg">記憶</span>複習</span></button>
     <a href="#study" aria-pressed="true">背題</a>
+    <a href="#terms">名詞</a>
     <a href="#exam">模擬考</a>
   </div>
   <div class="mbtns" id="smb"></div>

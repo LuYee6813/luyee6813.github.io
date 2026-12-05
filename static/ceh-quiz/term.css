@@ -1,0 +1,120 @@
+/* ===== 名詞辨析（term.js）===== */
+#termApp{display:none}
+body.mode-term #termApp{display:block}
+body.mode-term > .bar,body.mode-term #pwrap{display:none}
+#termApp .brand{min-width:0}
+#termApp .brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* side panel: sticky on desktop, bottom sheet on phones */
+.tside{display:flex;flex-direction:column;gap:14px;position:sticky;top:82px;
+  max-height:calc(100vh - 100px);overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 4px}
+.tside > *{flex:none}
+.tside .chips{gap:6px}
+.tside .chip{padding:5px 11px;font-size:12.5px}
+.tside .rnote{margin:10px 0 0}
+.tside .stg{display:flex;flex-direction:column;gap:6px}
+.tside .stg .ic{text-align:left}
+.tside .sqz{width:100%;margin-top:12px}
+
+/* search */
+.tsearch{margin-bottom:14px}
+.tsearch input{width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:9px;
+  background:var(--surface);color:var(--ink);font-size:14.5px;font-family:inherit}
+.tsearch input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+
+/* family card */
+.tfam{margin-bottom:16px}
+.tf-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 18px;
+  background:var(--surface-2);border-bottom:1px solid var(--line-2);
+  box-shadow:inset 4px 0 0 hsl(var(--dh) var(--ds) var(--dl))}
+.tf-h .dd{display:none}
+.tf-h b{font-size:15.5px}
+.tf-d{font-size:12px;font-weight:600;color:hsl(var(--dh) var(--ds) var(--dl))}
+.tf-n{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tf-n s{text-decoration:none;color:var(--bad)}
+.tf-q{margin-left:auto;padding:4px 10px;font-size:12.5px}
+.tf-tip{margin:0;padding:10px 18px;font-size:13.5px;line-height:1.7;color:var(--accent-ink);
+  background:var(--accent-soft);border-bottom:1px solid var(--line-2)}
+.tf-tip::before{content:'一句話　';font-weight:600}
+.tquiz .tf-tip,.tq-r .tf-tip{border:0;border-radius:8px;margin-top:10px;padding:9px 12px}
+
+/* term row */
+.tr{padding:12px 18px 12px 20px;border-top:1px solid var(--line-2);position:relative}
+.tf-l .tr:first-child{border-top:0}
+.tr.s1::before,.tr.s2::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 2px 2px 0}
+.tr.s1::before{background:var(--ok)}
+.tr.s2::before{background:var(--bad)}
+.tr-h{display:flex;align-items:baseline;gap:8px}
+.tt{font-size:15.5px;font-weight:600;color:var(--ink);min-width:0;overflow-wrap:anywhere}
+.tx{flex:none;font-size:10.5px;font-weight:600;letter-spacing:.04em;color:var(--warn);background:var(--warn-soft);
+  border-radius:20px;padding:1px 8px;align-self:center}
+.tst{margin-left:auto;display:flex;gap:4px;flex:none;align-self:center}
+.tst button{font-size:11.5px;padding:2px 9px;border:1px solid var(--line);border-radius:20px;color:var(--muted)}
+.tst button:hover{border-color:var(--muted)}
+.tst [data-v="1"][aria-pressed="true"]{color:var(--ok);border-color:var(--ok);background:var(--ok-soft)}
+.tst [data-v="2"][aria-pressed="true"]{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+.td{margin:5px 0 0;font-size:14.5px;line-height:1.7;color:var(--ink-2)}
+.tv{margin:5px 0 0;font-size:13px;line-height:1.65;color:var(--accent-ink)}
+.tv::before{content:'分辨　';font-weight:600}
+.td.hid,.tv.hid{color:transparent;background:var(--sunk);border-radius:5px;cursor:pointer;user-select:none}
+.td.hid::after{content:'點一下看定義';color:var(--muted);font-size:12px;margin-left:8px}
+.tv.hid{display:none}
+.tref{margin-top:6px;font-size:12px;color:var(--muted);padding:0;background:none;border:0}
+.tref:hover{color:var(--accent)}
+.tref em{font-style:normal;color:var(--ok);margin-left:6px}
+.tref::after{content:' ▾'}
+.tr.open .tref::after{content:' ▴'}
+.trl{display:none;margin-top:8px;flex-direction:column;gap:8px}
+.tr.open .trl{display:flex}
+.trq{border-left:2px solid var(--line);padding:2px 0 2px 12px;font-size:13px}
+.trq.ans{border-left-color:var(--ok)}
+.trq i{font-style:normal;font-size:11px;font-weight:600;margin-left:8px;color:var(--ok)}
+.trq i.d{color:var(--muted)}
+.trq p{margin:4px 0 0;line-height:1.6;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.trq .tra{display:flex;gap:8px;color:var(--ok);font-weight:500;-webkit-line-clamp:unset}
+.trq .tra b{font-family:var(--mono);font-size:11.5px;flex:none}
+.tnone{padding:30px 22px;text-align:center}
+
+/* quiz */
+.tquiz .qtag{margin-left:auto}
+.tq-s{padding:22px 22px 6px;font-size:17px;line-height:1.75;color:var(--ink);text-wrap:pretty}
+.tq-s b{font-size:20px}
+.tx2{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}
+.tx2 small{font-size:13px;line-height:1.6;color:var(--ink-2);font-weight:400}
+.tquiz .opt.dim{opacity:.5}
+.tq-r{padding:0 22px 18px}
+.tq-r .tv{font-size:13.5px}
+.tq-r .verdict{flex-wrap:wrap;max-width:100%;margin-bottom:4px}
+.tq-r .verdict .vt{flex:none}
+.tq-r .verdict b{overflow-wrap:anywhere}
+.tq-r .tv b{margin-right:8px;font-weight:600}
+body.t-quiz #termApp .mbtns{display:flex}
+
+/* result list */
+.qsum .qw-a b,.qsum .qw-y b{font-family:inherit;font-size:13.5px;flex:none;max-width:40%}
+
+@media (max-width:720px){
+  .tside{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:50;max-height:85vh;
+    background:var(--surface);border-radius:16px 16px 0 0;box-shadow:0 -10px 40px -10px rgba(0,0,0,.35);
+    padding:0 16px calc(18px + env(safe-area-inset-bottom));
+    transform:translateY(105%);visibility:hidden;transition:transform .24s ease,visibility 0s linear .24s}
+  body.t-nav .tside{transform:none;visibility:visible;transition:transform .24s ease,visibility 0s}
+  .tside .panel{border-radius:10px}
+  .tside .chip{padding:7px 12px;font-size:13.5px}
+  .tside .stg .ic{padding:10px;font-size:14px;text-align:center}
+  body.t-nav .tscrim{opacity:1;pointer-events:auto}
+  body.t-nav{overflow:hidden}
+  .tsearch{margin:0;padding:12px 14px;border-bottom:1px solid var(--line-2)}
+  .tsearch input{font-size:16px}
+  .tfam{margin:0;border-bottom:8px solid var(--sunk)}
+  .tf-h{padding:11px 16px}
+  .tf-tip{padding:10px 16px}
+  .tr{padding:13px 16px 13px 18px}
+  .td{font-size:15.5px}
+  .tv{font-size:14px}
+  .tst button{font-size:13px;padding:4px 11px}
+  .tq-s{padding:20px 18px 6px;font-size:17.5px}
+  .tq-r{padding:0 18px 18px}
+  .tquiz{min-height:calc(100vh - 170px)}
+}
+.qsum .qw-c.tqv::before{content:'分辨　'}
