@@ -1,0 +1,102 @@
+<!doctype html><html lang="zh-Hant-TW"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#112c50">
+<meta name="apple-mobile-web-app-title" content="雪旅手帖">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>雪旅手帖</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fffaf0;background:#0c2449;font-family:"PingFang TC",system-ui,sans-serif}
+main{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px;isolation:isolate;position:relative;overflow:hidden;background:radial-gradient(ellipse at 70% 80%,#204e7d,#0a1b38)}
+main:before{content:"";position:absolute;inset:0;z-index:-2;background-image:radial-gradient(circle,#fff9 1px,transparent 1.5px),radial-gradient(circle,#fffe 1.5px,transparent 2px),radial-gradient(circle,#fff8 1px,transparent 1.5px);background-size:89px 139px,173px 143px,191px 109px;background-position:0 0,33px 17px,0 22px;opacity:.45}
+.peak{position:absolute;bottom:-2px;left:-10%;width:120%;z-index:-1}
+section{width:min(100%,395px);padding:22px 18px;text-align:center}
+header{color:#f6d498;font-size:13px;letter-spacing:.35em;font-weight:600}
+h1{font:700 38px/1.35 "Songti TC","Noto Serif TC",serif;letter-spacing:.15em;margin:12px 0 26px}
+p{margin:18px auto;line-height:1.8;max-width:345px;color:#e5edf6;font-size:16px}
+input,button{font-size:16px;width:100%;max-width:330px;min-height:49px;border-radius:13px;font-family:inherit}
+input{padding:10px 15px;border:1px solid #fff5;background:#ffffff1a;color:white}input::placeholder{color:#e5edf6}
+button{margin-top:14px;border:0;color:#142b49;background:#ffe2ac;font-weight:650}
+progress{width:min(210px,85%);height:5px;background:#ffffff38;border:0;appearance:none;border-radius:8px;overflow:hidden}
+progress::-webkit-progress-bar{background:#ffffff38}progress::-webkit-progress-value{background:#ffd795}
+</style></head>
+<body>
+<main>
+<svg class="peak" viewBox="0 0 800 180" aria-hidden="true"><path fill="#2f5980" d="M0 130L92 45l70 50 116-69 190 100L651 6l160 130v50H0"/><path fill="#bfdaed" d="m230 55 48-29 78 41-62-20-19 5-9-7zm361-10 60-39 69 57-63-30-18 6-1-8z"/><path fill="#0b2342" d="M0 78l144 46 127-32 219 40 178-47 150 26v75H0"/></svg>
+<section><header>YUKITABI</header><h1>雪旅手帖</h1>
+<p id="status" role="status" aria-live="polite">正在開啟旅行手帖…</p>
+<progress id="wait" max="8" value="0"></progress>
+<form hidden id="unlock" autocomplete="off">
+<input type="password" id="secret" autocomplete="off" enterkeyhint="go" placeholder="貼上完整連結或開啟碼" aria-label="完整連結或開啟碼" required>
+<button type="submit">開啟手帖</button>
+</form>
+<button id="retry" hidden>重新載入</button>
+<noscript>請在 Safari 開啟 JavaScript。</noscript></section>
+</main>
+<script>
+;(async function(){
+const msg=document.getElementById('status'),bar=document.getElementById('wait'),form=document.getElementById('unlock'),field=document.getElementById('secret'),retry=document.getElementById('retry')
+const version='20261221-a'
+const id=/^[\w-]{43}$/
+const input=()=>new URLSearchParams(location.hash.slice(1)).get('k')||''
+const decode=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')+'='),ch=>ch.charCodeAt(0))
+const encode=arr=>{let raw='';for(let i=0;i<arr.length;i+=8192)raw+=String.fromCharCode(...arr.subarray(i,i+8192));return btoa(raw)}
+function needKey(txt){msg.textContent=txt;bar.hidden=true;form.hidden=false;field.value=''}
+retry.onclick=()=>location.reload()
+form.onsubmit=e=>{e.preventDefault();const t=field.value.trim();const k=t.includes('#')?new URLSearchParams(t.split('#')[1]).get('k'):t
+ if(!k||!id.test(k)){needKey('連結不完整，請重新複製整段網址。');return}
+ history.replaceState(null,'','#k='+k);location.reload()
+}
+if(!id.test(input()))return needKey('這是私人旅行手帖，請從原本的完整連結開啟。')
+if(!window.crypto?.subtle){msg.textContent='請用 Safari 開啟 HTTPS 網址。';bar.hidden=true;return}
+let payload
+try{
+ const pieces=await Promise.all(Array.from({length:8},async (_,i)=>{
+  const res=await fetch('journal-'+version+'-'+i+'.bin',{credentials:'omit',referrerPolicy:'no-referrer'})
+  if(!res.ok)throw Error()
+  const bytes=new Uint8Array(await res.arrayBuffer());bar.value+=1;return bytes
+ }))
+ payload=new Uint8Array(pieces.reduce((n,p)=>n+p.length,0))
+ let off=0
+ for(const part of pieces){payload.set(part,off);off+=part.length}
+}catch{
+ bar.hidden=true;retry.hidden=false;msg.textContent='無法載入手帖，請確認網路連線後再試。';return
+}
+let key,html
+try{
+ key=await crypto.subtle.importKey('raw',decode(input()),'AES-GCM',false,['decrypt','encrypt'])
+ const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:payload.subarray(0,12)},key,payload.subarray(12))
+ html=new TextDecoder().decode(raw)
+}catch{return needKey('開啟碼不符或檔案不完整。請重新開啟原始連結。')}
+let cached=null,readFailed=false
+const localName='yukitabi-saved-v1'
+try{
+ const cipher=localStorage.getItem(localName)
+ if(cipher){
+  const bytes=Uint8Array.from(atob(cipher),c=>c.charCodeAt(0))
+  cached=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12)},key,bytes.subarray(12)))
+ }
+}catch{readFailed=true}
+let revision=0
+const vault={
+ get:()=>{if(readFailed)throw Error();return cached},
+ set:async text=>{
+  const sequence=++revision
+  const iv=crypto.getRandomValues(new Uint8Array(12))
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(text))
+  if(sequence!==revision)return
+  const bytes=new Uint8Array(12+ct.byteLength);bytes.set(iv);bytes.set(new Uint8Array(ct),12)
+  localStorage.setItem(localName,encode(bytes))
+  cached=text;readFailed=false
+ }
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./offline.js',{scope:'./'}).catch(()=>{})
+document.open()
+Object.defineProperty(window,'journeyVault',{value:vault,configurable:true})
+document.write(html)
+document.close()
+})()
+</script></body></html>
