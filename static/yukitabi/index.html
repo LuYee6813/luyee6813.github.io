@@ -28,7 +28,7 @@ progress::-webkit-progress-bar{background:#ffffff38}progress::-webkit-progress-v
 <svg class="peak" viewBox="0 0 800 180" aria-hidden="true"><path fill="#2f5980" d="M0 130L92 45l70 50 116-69 190 100L651 6l160 130v50H0"/><path fill="#bfdaed" d="m230 55 48-29 78 41-62-20-19 5-9-7zm361-10 60-39 69 57-63-30-18 6-1-8z"/><path fill="#0b2342" d="M0 78l144 46 127-32 219 40 178-47 150 26v75H0"/></svg>
 <section><header>YUKITABI</header><h1>雪旅手帖</h1>
 <p id="status" role="status" aria-live="polite">正在開啟旅行手帖…</p>
-<progress id="wait" max="8" value="0"></progress>
+<progress id="wait" max="14" value="0"></progress>
 <form hidden id="unlock" autocomplete="off">
 <input type="password" id="secret" autocomplete="off" enterkeyhint="go" placeholder="貼上完整連結或開啟碼" aria-label="完整連結或開啟碼" required>
 <button type="submit">開啟手帖</button>
@@ -39,7 +39,7 @@ progress::-webkit-progress-bar{background:#ffffff38}progress::-webkit-progress-v
 <script>
 ;(async function(){
 const msg=document.getElementById('status'),bar=document.getElementById('wait'),form=document.getElementById('unlock'),field=document.getElementById('secret'),retry=document.getElementById('retry')
-const version='20261221-a'
+const version='20261222-b'
 const id=/^[\w-]{43}$/
 const input=()=>new URLSearchParams(location.hash.slice(1)).get('k')||''
 const decode=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')+'='),ch=>ch.charCodeAt(0))
@@ -54,7 +54,7 @@ if(!id.test(input()))return needKey('這是私人旅行手帖，請從原本的�
 if(!window.crypto?.subtle){msg.textContent='請用 Safari 開啟 HTTPS 網址。';bar.hidden=true;return}
 let payload
 try{
- const pieces=await Promise.all(Array.from({length:8},async (_,i)=>{
+ const pieces=await Promise.all(Array.from({length:14},async (_,i)=>{
   const res=await fetch('journal-'+version+'-'+i+'.bin',{credentials:'omit',referrerPolicy:'no-referrer'})
   if(!res.ok)throw Error()
   const bytes=new Uint8Array(await res.arrayBuffer());bar.value+=1;return bytes
