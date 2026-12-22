@@ -39,7 +39,7 @@ progress::-webkit-progress-bar{background:#ffffff38}progress::-webkit-progress-v
 <script>
 ;(async function(){
 const msg=document.getElementById('status'),bar=document.getElementById('wait'),form=document.getElementById('unlock'),field=document.getElementById('secret'),retry=document.getElementById('retry')
-const version='20261222-b'
+const version='20261222-c'
 const id=/^[\w-]{43}$/
 const input=()=>new URLSearchParams(location.hash.slice(1)).get('k')||''
 const decode=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')+'='),ch=>ch.charCodeAt(0))

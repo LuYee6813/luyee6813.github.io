@@ -1,6 +1,6 @@
 'use strict'
 const space='yukitabi-v1-'
-const version='20261222-b'
+const version='20261222-c'
 const cacheName=space+version
 const resources=['./',...Array.from({length:14},(_,i)=>'journal-'+version+'-'+i+'.bin')]
 const matchList=new Set(resources.map(p=>new URL(p,self.registration.scope).href))
